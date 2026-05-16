@@ -1,66 +1,66 @@
+let paginaActual = 1;
+
+let historial = [];
+
 async function cargarCartas() {
-    let inicio = (pagina - 1) * 6;
 
-
-    let respuesta = await fetch(
-        "https://deckofcardsapi.com/api/deck/new/draw/?count=52"
-    );
-
-    let datos = await respuesta.json();
-
-
-    let contenedor = document.getElementById("cartas");
-
+    const respuesta = await fetch("https://deckofcardsapi.com/api/deck/new/draw/?count=6");
+    const datos = await respuesta.json();
+    const cartasPagina = [];
+    const contenedor = document.getElementById("cartas");
+    
     contenedor.innerHTML = "";
 
+    if(historial[paginaActual - 1]) {
+        const cartasPagina = historial[paginaActual - 1];
 
-    for (let i = inicio; i < inicio + 6; i++) {
-        let c = datos.cards[i];
-
-        if (c != undefined) {
-
-            let carta = new Carta(
-                c.code,
-                c.value,
-                c.suit,
-                c.image
-            );
-            let elemento = carta.createHtmlElement();
+        for(const carta of cartasPagina) {
+            const elemento = carta.createHtmlElement();
             contenedor.appendChild(elemento);
         }
-    }
-}
 
+        return;
+    }
+
+    
+
+    for(const dato of datos.cards) {
+
+        const carta = new Carta(
+            dato.code,
+            dato.value,
+            dato.suit,
+            dato.image
+        );
+
+        cartasPagina.push(carta);
+        const elemento = carta.createHtmlElement();
+        contenedor.appendChild(elemento);
+
+    }
+
+    historial.push(cartasPagina);
+
+}
 
 function paginaSiguiente() {
 
-    pagina++;
-
+    paginaActual++;
     cargarCartas();
 }
 
 function paginaAnterior() {
-    if (pagina > 1) {
-        pagina--;
+
+    if(paginaActual > 1) {
+        paginaActual--;
         cargarCartas();
     }
 }
 
+const botonAnterior = document.getElementById("anterior");
+const botonSiguiente = document.getElementById("siguiente");
 
-
-document
-    .getElementById("siguiente")
-    .onclick = paginaSiguiente;
-document
-    .getElementById("anterior")
-    .onclick = paginaAnterior;
-
-
-
-function guardarCarta() {
-    alert("Carta guardada");
-    }
-
-
+botonAnterior.addEventListener("click", paginaAnterior);
+botonSiguiente.addEventListener("click", paginaSiguiente);
 
 cargarCartas();

@@ -1,4 +1,5 @@
 class Carta {
+
     constructor(code, value, suit, imagen) {
         this.code = code;
         this.value = value;
@@ -11,73 +12,81 @@ class Carta {
     }
 
     static createFromJsonString(json) {
-        let objeto = JSON.parse(json);
+
+        const objeto = JSON.parse(json);
+
         return new Carta(
             objeto.code,
             objeto.value,
             objeto.suit,
             objeto.imagen
         );
-    }
 
-    static guardarCarta(carta) {
-        let cartas = localStorage.getItem("cartas");
-
-        if (cartas == null) {
-            cartas = [];
-        } else {
-            cartas = JSON.parse(cartas);
-        }
-
-        let existe = cartas.find(c => c.code == carta.code);
-
-   
-        if (!existe) {
-
-            cartas.push(carta);
-
-            localStorage.setItem(
-                "cartas",
-                JSON.stringify(cartas)
-            );
-        }
     }
 
     createHtmlElement() {
 
-    let div = document.createElement("div");
+        const contenedor = document.createElement("div");
+        contenedor.classList.add("carta");
 
-    
+        const codigo = document.createElement("h2");
+        codigo.textContent = this.code;
 
-    div.innerHTML = `
-    
-        <p>Code: ${this.code}</p>
+        const imagen =   document.createElement("img");
+        imagen.src = this.imagen;
+        imagen.addEventListener("click", () => {
+            window.open(this.imagen, "_blank");
+        });
 
-        <a href="${this.imagen}" target="_blank">
-            <img src="${this.imagen}" width="120">
-        </a>
+        const suit = document.createElement("p");
+        suit.textContent = `Suit: ${this.suit}`;
 
-        <p>Suit: ${this.suit}</p>
+        const value = document.createElement("p");
+        value.textContent = `Value: ${this.value}`;
 
-        <p>Value: ${this.value}</p>
+        const botonGuardar =  document.createElement("button");
+        botonGuardar.textContent = "Guardar";
+        botonGuardar.addEventListener(
+            "click",
+            () => {
+                Carta.guardarCarta(this);
+            }
+        );
 
-        <button onclick="guardarCarta()">
-            Guardar
-        </button>
+        contenedor.appendChild(codigo);
+        contenedor.appendChild(imagen);
+        contenedor.appendChild(suit);
+        contenedor.appendChild(value);
+        contenedor.appendChild(botonGuardar);
 
-    `;
+        return contenedor;
 
-    let boton = div.querySelector("button");
-
-    boton.onclick = () => {
-        Carta.guardarCarta(this);
-    };
-
-    return div;
     }
 
-    
+    static guardarCarta(carta) {
+        let cartas = localStorage.getItem("cartas");
+        if(cartas == null) {
+            cartas = [];
+        }
+        else {
+            cartas = JSON.parse(cartas);
+        }
 
-    
+        const existe = cartas.some(
+            c => c.code == carta.code
+        );
 
+        if(!existe) {
+
+            cartas.push(carta);
+            localStorage.setItem(
+                "cartas",
+                
+                JSON.stringify(cartas)
+            );
+        
 }
+
+ 
+
+}}
